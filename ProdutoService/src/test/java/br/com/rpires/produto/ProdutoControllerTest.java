@@ -5,6 +5,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -63,6 +64,23 @@ class ProdutoControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.campos.codigo").exists());
         verifyNoInteractions(service);
+    }
+
+    @Test
+    void respondeEmPortugues() throws Exception {
+        mvc.perform(post("/produto").contentType(MediaType.APPLICATION_JSON)
+                .header("Accept-Language", "en")
+                .content(JSON.formatted("A1", "29.90").replace("\"Caneca\"", "\"\"")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.nome").value("não deve estar em branco"));
+    }
+
+    @Test
+    void explicaOJsonInvalido() throws Exception {
+        mvc.perform(post("/produto").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").exists());
     }
 
     @Test

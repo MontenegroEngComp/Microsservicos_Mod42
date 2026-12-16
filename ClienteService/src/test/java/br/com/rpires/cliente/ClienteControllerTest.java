@@ -5,6 +5,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -82,6 +83,23 @@ class ClienteControllerTest {
                 .content(JSON.formatted("ana")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.campos.email").exists());
+    }
+
+    @Test
+    void respondeEmPortugues() throws Exception {
+        mvc.perform(post("/cliente").contentType(MediaType.APPLICATION_JSON)
+                .header("Accept-Language", "en")
+                .content(JSON.formatted("ana")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.email").value("deve ser um endereço de e-mail bem formado"));
+    }
+
+    @Test
+    void explicaOJsonInvalido() throws Exception {
+        mvc.perform(post("/cliente").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").exists());
     }
 
     @Test
