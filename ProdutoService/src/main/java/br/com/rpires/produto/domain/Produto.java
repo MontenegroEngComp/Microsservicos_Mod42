@@ -8,8 +8,10 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -35,7 +37,7 @@ public class Produto {
     private String id;
 
     @NotBlank
-    @Size(min = 2, max = 10)
+    @Pattern(regexp = "[A-Za-z0-9-]{2,10}", message = "deve ter de 2 a 10 letras, números ou hifens")
     @Indexed(unique = true)
     private String codigo;
 
@@ -49,6 +51,7 @@ public class Produto {
 
     @NotNull
     @Positive
+    @Digits(integer = 10, fraction = 2)
     private BigDecimal valor;
 
     // Definido pelo serviço, e não por quem chama.

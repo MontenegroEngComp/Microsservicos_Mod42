@@ -1,5 +1,7 @@
 package br.com.rpires.produto.service;
 
+import java.util.Locale;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,11 +28,12 @@ public class ProdutoService {
     }
 
     public Produto buscarPorCodigo(String codigo) {
-        return repository.findByCodigo(codigo)
+        return repository.findByCodigo(padronizar(codigo))
                 .orElseThrow(() -> new NaoEncontradoException("Produto não encontrado: código " + codigo));
     }
 
     public Produto cadastrar(Produto produto) {
+        produto.setCodigo(padronizar(produto.getCodigo()));
         produto.setStatus(Produto.Status.ATIVO);
         return repository.insert(produto);
     }
@@ -38,6 +41,7 @@ public class ProdutoService {
     public Produto atualizar(String codigo, Produto novo) {
         Produto atual = buscarPorCodigo(codigo);
         novo.setId(atual.getId());
+        novo.setCodigo(padronizar(novo.getCodigo()));
         novo.setStatus(atual.getStatus());
         return repository.save(novo);
     }
@@ -47,5 +51,10 @@ public class ProdutoService {
         Produto produto = buscarPorCodigo(codigo);
         produto.setStatus(Produto.Status.INATIVO);
         return repository.save(produto);
+    }
+
+    // a1 e A1 são o mesmo produto.
+    private String padronizar(String codigo) {
+        return codigo.toUpperCase(Locale.ROOT);
     }
 }

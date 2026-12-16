@@ -46,12 +46,14 @@ public class Cliente {
     private String email;
 
     @NotBlank
+    @Pattern(regexp = "\\d{10,11}", message = "deve ter o DDD e o número, só com algarismos")
     private String telefone;
 
     @NotBlank
+    @Size(max = 100)
     private String cidade;
 
     @NotBlank
-    @Size(min = 2, max = 2)
+    @Pattern(regexp = "[A-Z]{2}", message = "deve ter 2 letras maiúsculas, como SP")
     private String estado;
 }

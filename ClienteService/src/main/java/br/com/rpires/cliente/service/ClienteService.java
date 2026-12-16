@@ -1,5 +1,7 @@
 package br.com.rpires.cliente.service;
 
+import java.util.Locale;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -32,6 +34,7 @@ public class ClienteService {
     }
 
     public Cliente cadastrar(Cliente cliente) {
+        padronizar(cliente);
         return repository.insert(cliente);
     }
 
@@ -39,11 +42,17 @@ public class ClienteService {
         // Sem esta busca, o save cadastraria um cliente que não existe.
         buscarPorId(id);
         cliente.setId(id);
+        padronizar(cliente);
         return repository.save(cliente);
     }
 
     public void remover(String id) {
         buscarPorId(id);
         repository.deleteById(id);
+    }
+
+    // Para o índice único, Ana@teste.com e ana@teste.com seriam e-mails diferentes.
+    private void padronizar(Cliente cliente) {
+        cliente.setEmail(cliente.getEmail().toLowerCase(Locale.ROOT));
     }
 }

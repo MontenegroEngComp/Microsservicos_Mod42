@@ -24,11 +24,31 @@ class ClienteServiceTest {
 
     @Test
     void atualizaClienteExistente() {
-        Cliente novo = Cliente.builder().nome("Ana Maria").build();
+        Cliente novo = Cliente.builder().nome("Ana Maria").email("ana@teste.com").build();
         when(repository.findById("1")).thenReturn(Optional.of(new Cliente()));
         when(repository.save(novo)).thenReturn(novo);
 
         assertEquals("1", service.atualizar("1", novo).getId());
+    }
+
+    @Test
+    void guardaOEmailEmMinusculas() {
+        Cliente cliente = Cliente.builder().email("Ana@Teste.com").build();
+        when(repository.insert(cliente)).thenReturn(cliente);
+        when(repository.findById("1")).thenReturn(Optional.of(new Cliente()));
+        when(repository.save(any())).thenAnswer(chamada -> chamada.getArgument(0));
+
+        assertEquals("ana@teste.com", service.cadastrar(cliente).getEmail());
+        assertEquals("bia@teste.com", service.atualizar("1",
+                Cliente.builder().email("BIA@teste.com").build()).getEmail());
+    }
+
+    @Test
+    void naoRemoveClienteInexistente() {
+        when(repository.findById("9")).thenReturn(Optional.empty());
+
+        assertThrows(NaoEncontradoException.class, () -> service.remover("9"));
+        verify(repository, never()).deleteById(any());
     }
 
     @Test
