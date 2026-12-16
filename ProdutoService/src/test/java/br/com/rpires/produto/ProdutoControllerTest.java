@@ -80,7 +80,15 @@ class ProdutoControllerTest {
         mvc.perform(post("/produto").contentType(MediaType.APPLICATION_JSON).content("{"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.detail").exists());
+                .andExpect(jsonPath("$.detail")
+                        .value("O corpo da requisição está vazio ou não é um JSON válido"));
+    }
+
+    @Test
+    void explicaOStatusInexistente() throws Exception {
+        mvc.perform(get("/produto/status/xyz"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("O valor \"xyz\" não é aceito em status"));
     }
 
     @Test

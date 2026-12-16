@@ -51,7 +51,7 @@ public class Produto {
 
     @NotNull
     @Positive
-    @Digits(integer = 10, fraction = 2)
+    @Digits(integer = 10, fraction = 2, message = "deve ter até 10 algarismos e 2 casas decimais")
     private BigDecimal valor;
 
     // Definido pelo serviço, e não por quem chama.

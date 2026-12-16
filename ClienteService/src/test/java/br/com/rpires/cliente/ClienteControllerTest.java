@@ -99,7 +99,8 @@ class ClienteControllerTest {
         mvc.perform(post("/cliente").contentType(MediaType.APPLICATION_JSON).content("{"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.detail").exists());
+                .andExpect(jsonPath("$.detail")
+                        .value("O corpo da requisição está vazio ou não é um JSON válido"));
     }
 
     @Test
